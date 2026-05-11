@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第七課 日文語法測驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+        }
+
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="bg-white rounded-3xl shadow-xl p-6 md:p-10 w-full max-w-2xl fade-in">
+        <!-- 標題區域 -->
+        <div class="mb-8">
+            <h1 class="text-2xl font-bold text-slate-800 text-center mb-2">第七課：日文語法測驗</h1>
+            <p class="text-slate-500 text-center text-sm">授受動詞、手段助詞與「もう/まだ」用法</p>
+            
+            <!-- 進度條 -->
+            <div class="mt-6 w-full bg-slate-100 rounded-full h-2">
+                <div id="progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all duration-500" style="width: 10%"></div>
+            </div>
+            <div class="mt-2 text-right text-xs text-slate-400 font-medium">
+                第 <span id="current-question-num">1</span> / 10 題
+            </div>
+        </div>
+
+        <!-- 題目區域 -->
+        <div id="question-box" class="mb-8">
+            <div id="question-text" class="text-xl font-medium text-slate-700 leading-relaxed mb-6">
+                載入中...
+            </div>
+            <div id="options-grid" class="grid grid-cols-1 gap-3">
+                <!-- 選項會動態產生 -->
+            </div>
+        </div>
+
+        <!-- 反饋區域 -->
+        <div id="feedback" class="hidden mb-6 p-4 rounded-xl text-sm leading-relaxed"></div>
+
+        <!-- 按鈕區域 -->
+        <div class="flex justify-between items-center mt-6">
+            <button id="next-btn" class="hidden ml-auto px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 transition-all">
+                下一題
+            </button>
+        </div>
+    </div>
+
+    <!-- 結果畫面 -->
+    <div id="result-screen" class="hidden bg-white rounded-3xl shadow-xl p-10 w-full max-w-md text-center fade-in">
+        <div class="mb-6">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-indigo-100 rounded-full mb-4">
+                <svg class="w-10 h-10 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-800">測驗結束！</h2>
+        </div>
+        <p class="text-slate-600 mb-8">您的得分為：<br><span id="final-score" class="text-5xl font-black text-indigo-600">0</span> <span class="text-xl text-slate-400">/ 100</span></p>
+        <button onclick="location.reload()" class="w-full py-4 bg-slate-800 text-white font-bold rounded-2xl hover:bg-slate-900 transition-all">
+            再試一次
+        </button>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "填入正確的助詞：<br>「はし____食べます。」",
+                options: ["で", "に", "を", "から"],
+                answer: 0,
+                explanation: "使用工具或手段時，助詞使用「で」。這句話的意思是「用筷子吃飯」。"
+            },
+            {
+                question: "請問「這用日文怎麼說？」的句型為何？",
+                options: ["これは日本語を何ですか。", "これは日本語に何ですか。", "これは日本語で何ですか。", "這是日本語から何ですか。"],
+                answer: 2,
+                explanation: "詢問某詞彙或句子在其他語言中的說法時，使用「～語で何ですか」。"
+            },
+            {
+                question: "填入正確的動詞：<br>「私は木村さんに花を____。」 (我送花給木村小姐。)",
+                options: ["あげました", "もらいました", "借りました", "習いました"],
+                answer: 0,
+                explanation: "「あげます」表示「給予/送給」，主語是我，動作對象是木村小姐。"
+            },
+            {
+                question: "填入正確的助詞：<br>「銀行____お金を借りました。」 (從銀行借了錢。)",
+                options: ["で", "を", "へ", "から"],
+                answer: 3,
+                explanation: "當對象來源是公司、機關、學校等組織時，常用「から」代替「に」來表示來源。"
+            },
+            {
+                question: "請問「已經」的日文是什麼？並常搭配過去式動詞。",
+                options: ["まだ", "もう", "でも", "いつも"],
+                answer: 1,
+                explanation: "「もう」表示已經，與「動詞しました」一起使用表示動作已結束。"
+            },
+            {
+                question: "對於「もう荷物を送りましたか」的否定回答，最簡潔的說法是？",
+                options: ["はい、まだです。", "いいえ、もうです。", "いいえ、まだです。", "はい、もう送りました。"],
+                answer: 2,
+                explanation: "對於「已經...了嗎？」的否定回答通常是「いいえ、まだです」（不，還沒）。"
+            },
+            {
+                question: "填入正確的動詞：<br>「私は山田さんに英語を____。」 (我教山田先生英文。)",
+                options: ["習います", "もらいます", "教えます", "貸します"],
+                answer: 2,
+                explanation: "「教えます」是教給(人)的意思。"
+            },
+            {
+                question: "填入正確的助詞：<br>「日本語____レポートを書きます。」 (用日文寫報告。)",
+                options: ["で", "に", "を", "が"],
+                answer: 0,
+                explanation: "使用特定語言作為手段/媒介時，助詞使用「で」。"
+            },
+            {
+                question: "「私はイーサンに本を貸しました。」這句話的意思是？",
+                options: ["我跟イーサン借了書。", "我借書給イーサン。", "我教イーサン看書。", "イーサン送書給我。"],
+                answer: 1,
+                explanation: "「貸します」是「借給(人)」，所以是我借書給對方。"
+            },
+            {
+                question: "在會話中，如果上下文脈絡清楚，往往會：",
+                options: ["重複名詞", "省略助詞", "增加敬語", "把動詞移到最前面"],
+                answer: 1,
+                explanation: "講義提到，在會話中若前後關係明確，常會省略助詞，例如：「このスプーン（は）、素敵ですね」。"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const container = document.getElementById('quiz-container');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsGrid = document.getElementById('options-grid');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentNumDisp = document.getElementById('current-question-num');
+        const finalScoreDisp = document.getElementById('final-score');
+
+        function loadQuestion() {
+            answered = false;
+            nextBtn.classList.add('hidden');
+            feedback.classList.add('hidden');
+            
+            const q = quizData[currentQuestion];
+            questionText.innerHTML = q.question;
+            optionsGrid.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full p-4 text-left border-2 border-slate-100 rounded-2xl font-medium text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 active:scale-[0.98]';
+                btn.textContent = opt;
+                btn.onclick = () => selectOption(index, btn);
+                optionsGrid.appendChild(btn);
+            });
+
+            // 更新進度
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentNumDisp.textContent = currentQuestion + 1;
+        }
+
+        function selectOption(index, btn) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizData[currentQuestion];
+            const buttons = optionsGrid.querySelectorAll('button');
+
+            if (index === q.answer) {
+                btn.classList.add('correct');
+                score += 10;
+                showFeedback(true, q.explanation);
+            } else {
+                btn.classList.add('incorrect');
+                buttons[q.answer].classList.add('correct');
+                showFeedback(false, q.explanation);
+            }
+
+            buttons.forEach(b => b.disabled = true);
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, text) {
+            feedback.textContent = text;
+            feedback.className = `mb-6 p-4 rounded-xl text-sm leading-relaxed block ${isCorrect ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-700 border border-red-100'}`;
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        };
+
+        function showResult() {
+            container.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScoreDisp.textContent = score;
+        }
+
+        // 初始化
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>

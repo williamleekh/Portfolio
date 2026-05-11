@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日語第 5-8 課文法練習與解說</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+        }
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:hover:not(.selected) {
+            border-color: #6366f1;
+            background-color: #f5f3ff;
+        }
+        .selected {
+            border-color: #4f46e5 !important;
+            background-color: #4f46e5 !important;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+    <div class="max-w-3xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-indigo-700 p-8 text-white text-center">
+            <h1 class="text-3xl font-extrabold tracking-tight">第 5-8 課文法練習與解說</h1>
+            <p class="mt-2 text-indigo-100">涵蓋移動、授受、邀約與形容詞活用</p>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="p-6 md:p-10">
+            <div id="progress-container" class="mb-8">
+                <div class="flex justify-between text-sm font-bold text-indigo-600 mb-2">
+                    <span id="question-number">問題 1 / 20</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-fill" class="bg-indigo-500 h-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="question-area" class="space-y-6">
+                <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
+                    <h2 id="question-text" class="text-xl font-bold text-gray-800 leading-relaxed"></h2>
+                </div>
+                
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options injected via JS -->
+                </div>
+                
+                <button id="next-btn" class="mt-8 w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-indigo-700 active:scale-[0.98] transition-all hidden shadow-lg shadow-indigo-200">
+                    下一題
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Area -->
+        <div id="results-area" class="hidden p-8 md:p-12 text-center">
+            <div class="mb-8">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-indigo-100 rounded-full mb-4">
+                    <svg class="w-10 h-10 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h2 class="text-4xl font-black text-gray-900">學習成果</h2>
+                <div class="mt-6">
+                    <span class="text-7xl font-black text-indigo-600" id="final-score">0</span>
+                    <span class="text-2xl text-gray-400 font-bold">/ 100</span>
+                </div>
+            </div>
+            
+            <div id="review-section" class="text-left space-y-6 max-h-[500px] overflow-y-auto px-2 mb-8 custom-scrollbar">
+                <h3 class="text-xl font-bold text-gray-800 border-b pb-2 sticky top-0 bg-white">逐題解說與複習：</h3>
+                <!-- Review items injected via JS -->
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-gray-900 text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-all shadow-xl">
+                重新開始練習
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "先週 友達(　) 映画を 見ました。",
+                options: ["と", "に", "で", "を"],
+                correct: 0,
+                note: "【第5課】表示行為的伴隨對象（和某人一起），助詞使用「と」。"
+            },
+            {
+                q: "私は 毎日 バス(　) 会社へ 行きます。",
+                options: ["で", "に", "を", "へ"],
+                correct: 0,
+                note: "【第5課】交通工具作為手段，後方接助詞「で」。"
+            },
+            {
+                q: "昨日 どこ(　) 行きませんでした。",
+                options: ["も", "へ", "に", "を"],
+                correct: 0,
+                note: "【第5課】疑問詞 + も + 否定 表示全面否定，此處「へ」可省略。"
+            },
+            {
+                q: "テニスを (　　)。",
+                options: ["します", "行きます", "食べます", "飲みます"],
+                correct: 0,
+                note: "【第6課】做運動或參加活動時，動詞使用「します」。"
+            },
+            {
+                q: "庭(　) 写真を 撮りました。",
+                options: ["で", "に", "を", "へ"],
+                correct: 0,
+                note: "【第6課】動作進行的場所，助詞使用「で」。"
+            },
+            {
+                q: "いっしょに 帰りませんか。…ええ、(　　)。",
+                options: ["帰りましょう", "帰ります", "帰りません", "帰りました"],
+                correct: 0,
+                note: "【第6課】對於對方的提議「～ませんか」表示贊同時，回答「～ましょう」。"
+            },
+            {
+                q: "英語(　) 手紙を 書きました。",
+                options: ["で", "に", "を", "へ"],
+                correct: 0,
+                note: "【第7課】語言或工具作為手段，助詞使用「で」。"
+            },
+            {
+                q: "私は 王さん(　) 中國語を 習いました。",
+                options: ["に", "を", "で", "と"],
+                correct: 0,
+                note: "【第7課】向人學習（接收）時，來源對象使用助詞「に」或「から」。"
+            },
+            {
+                q: "銀行(　) お金を 借りました。",
+                options: ["から", "に", "と", "で"],
+                correct: 0,
+                note: "【第7課】當來源是機構（如銀行、學校）時，助詞必須用「から」而非「に」。"
+            },
+            {
+                q: "私は 先生(　) 本を もらいました。",
+                options: ["に / から", "を", "で", "と"],
+                correct: 0,
+                note: "【第7課】從人那裡得到東西，助詞「に」或「から」皆可。"
+            },
+            {
+                q: "ワット先生は (　) 先生です。",
+                options: ["親切な", "親切", "親切い", "親切の"],
+                correct: 0,
+                note: "【第8課】「な形容詞」修飾名詞時，字尾需加上「な」。"
+            },
+            {
+                q: "富士山は (　) です。",
+                options: ["高い", "高な", "高", "高いですな"],
+                correct: 0,
+                note: "【第8課】「い形容詞」原本就是以「い」結尾，可直接加「です」。"
+            },
+            {
+                q: "この 本は (　) です。",
+                options: ["面白くない", "面白ではない", "面白くな", "面白いではありません"],
+                correct: 0,
+                note: "【第8課】「い形容詞」現在否定式：去「い」加「くない」。"
+            },
+            {
+                q: "あそこは 静か(　)。",
+                options: ["じゃありません", "くないです", "ではないです", "ないです"],
+                correct: 0,
+                note: "【第8課】「な形容詞」現在否定式與名詞相同，使用「じゃありません」。"
+            },
+            {
+                q: "日本の 食べ物は おいしいですが、(　) です。",
+                options: ["高い", "高くない", "高いな", "高いです"],
+                correct: 0,
+                note: "【第8課】「～が、～」表示逆接轉折。好吃「但是」很貴。"
+            },
+            {
+                q: "北京は (　) 寒いです。",
+                options: ["とても", "あまり", "全然", "ちょうど"],
+                correct: 0,
+                note: "【第8課】程度副詞「とても」修飾肯定，「很」冷。"
+            },
+            {
+                q: "上海は あまり (　)。",
+                options: ["寒くないです", "寒いです", "寒な", "寒いですではありません"],
+                correct: 0,
+                note: "【第8課】程度副詞「あまり」後接否定式，表示「不太...」。"
+            },
+            {
+                q: "奈良は (　) 町ですか。…古い町です。",
+                options: ["どんな", "なん", "いつ", "どこ"],
+                correct: 0,
+                note: "【第8課】詢問某物或人性質時，使用疑問詞「どんな（怎麼樣的）」。"
+            },
+            {
+                q: "仕事は どうですか。…(　　)、忙しいですが面白いです。",
+                options: ["そうですね", "そうですか", "そうです", "わかりました"],
+                correct: 0,
+                note: "【第8課】在思考問題回答或表示同感時，口頭常用「そうですね」。"
+            },
+            {
+                q: "誕生日は (　　)ですか。",
+                options: ["いつ", "どこ", "だれ", "なん"],
+                correct: 0,
+                note: "【第5課】詢問日期或時間點，使用疑問詞「いつ」。"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function loadQuestion() {
+            const qData = quizData[currentQuestion];
+            const optionsContainer = document.getElementById('options-container');
+            const nextBtn = document.getElementById('next-btn');
+            
+            document.getElementById('question-text').innerHTML = qData.q;
+            document.getElementById('question-number').innerText = `問題 ${currentQuestion + 1} / ${quizData.length}`;
+            
+            optionsContainer.innerHTML = '';
+            nextBtn.classList.add('hidden');
+
+            const optionsWithMeta = qData.options.map((text, i) => ({ text, originalIdx: i }));
+            shuffleArray(optionsWithMeta);
+
+            optionsWithMeta.forEach(opt => {
+                const card = document.createElement('div');
+                card.className = "option-card border-2 border-gray-100 p-5 rounded-2xl cursor-pointer bg-white text-gray-700 font-bold text-center";
+                card.innerText = opt.text;
+                card.onclick = () => selectOption(card, opt.originalIdx);
+                optionsContainer.appendChild(card);
+            });
+
+            const progress = (currentQuestion / quizData.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('progress-percent').innerText = `${Math.round(progress)}%`;
+        }
+
+        function selectOption(element, index) {
+            const cards = document.querySelectorAll('.option-card');
+            cards.forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            userAnswers[currentQuestion] = index;
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results-area').classList.remove('hidden');
+            
+            score = 0;
+            const reviewSection = document.getElementById('review-section');
+            reviewSection.innerHTML = '<h3 class="text-xl font-bold text-gray-800 border-b pb-2 sticky top-0 bg-white z-10">逐題解說與複習：</h3>';
+
+            quizData.forEach((q, i) => {
+                const isCorrect = userAnswers[i] === q.correct;
+                if (isCorrect) score += 5;
+
+                const item = document.createElement('div');
+                item.className = `p-5 rounded-2xl border-2 transition-all ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-2xl">${isCorrect ? '✨' : '⚠️'}</span>
+                        <h4 class="font-bold text-gray-900">${q.q.replace('<br>', ' ')}</h4>
+                    </div>
+                    <div class="ml-9 space-y-1">
+                        <p class="text-sm"><span class="text-gray-500">你的回答：</span><span class="font-bold ${isCorrect ? 'text-green-600' : 'text-red-600'}">${q.options[userAnswers[i]]}</span></p>
+                        <p class="text-sm"><span class="text-gray-500">正確答案：</span><span class="text-green-700 font-bold">${q.options[q.correct]}</span></p>
+                        <div class="mt-3 p-3 bg-white/50 rounded-lg text-sm text-gray-700 leading-relaxed border border-gray-100">
+                            <span class="font-bold text-indigo-600">【文法要點】</span>${q.note}
+                        </div>
+                    </div>
+                `;
+                reviewSection.appendChild(item);
+            });
+
+            document.getElementById('final-score').innerText = score;
+        }
+
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>

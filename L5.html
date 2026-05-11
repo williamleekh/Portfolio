@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第五課：日文語法測驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: #fff1f2; /* 配合粉紅色主題 */
+        }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+        }
+
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+        }
+
+        .pink-theme-bg {
+            background: linear-gradient(135deg, #fce7f3 0%, #fff1f2 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 pink-theme-bg">
+
+    <div id="quiz-container" class="bg-white rounded-3xl shadow-xl p-6 md:p-10 w-full max-w-2xl fade-in">
+        <!-- 標題區域 -->
+        <div class="mb-8">
+            <h1 class="text-2xl font-bold text-pink-600 text-center mb-2">第五課：粉紅色日本輕旅行 測驗</h1>
+            <p class="text-slate-500 text-center text-sm">移動動詞、交通手段、日期與否定句型</p>
+            
+            <!-- 進度條 -->
+            <div class="mt-6 w-full bg-slate-100 rounded-full h-2">
+                <div id="progress-bar" class="bg-pink-500 h-2 rounded-full transition-all duration-500" style="width: 10%"></div>
+            </div>
+            <div class="mt-2 text-right text-xs text-slate-400 font-medium">
+                第 <span id="current-question-num">1</span> / 10 題
+            </div>
+        </div>
+
+        <!-- 題目區域 -->
+        <div id="question-box" class="mb-8">
+            <div id="question-text" class="text-xl font-medium text-slate-700 leading-relaxed mb-6">
+                載入中...
+            </div>
+            <div id="options-grid" class="grid grid-cols-1 gap-3">
+                <!-- 選項會動態產生 -->
+            </div>
+        </div>
+
+        <!-- 反饋區域 -->
+        <div id="feedback" class="hidden mb-6 p-4 rounded-xl text-sm leading-relaxed"></div>
+
+        <!-- 按鈕區域 -->
+        <div class="flex justify-between items-center mt-6">
+            <button id="next-btn" class="hidden ml-auto px-8 py-3 bg-pink-600 text-white font-bold rounded-xl hover:bg-pink-700 focus:ring-4 focus:ring-pink-200 transition-all">
+                下一題
+            </button>
+        </div>
+    </div>
+
+    <!-- 結果畫面 -->
+    <div id="result-screen" class="hidden bg-white rounded-3xl shadow-xl p-10 w-full max-w-md text-center fade-in">
+        <div class="mb-6">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-pink-100 rounded-full mb-4">
+                <svg class="w-10 h-10 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-800">任務完成！</h2>
+        </div>
+        <p class="text-slate-600 mb-8">您的輕旅行得分：<br><span id="final-score" class="text-5xl font-black text-pink-600">0</span> <span class="text-xl text-slate-400">/ 100</span></p>
+        <button onclick="location.reload()" class="w-full py-4 bg-pink-500 text-white font-bold rounded-2xl hover:bg-pink-600 transition-all">
+            重新挑戰
+        </button>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "填入適當的助詞：<br>「私は友達____図書館へ行きます。」",
+                options: ["と", "へ", "で", "を"],
+                answer: 0,
+                explanation: "「名詞 + と」表示共同動作的對象，意思是「和朋友一起」。"
+            },
+            {
+                question: "如果要表達移動的方向（往哪裡去），應該使用哪個助詞？<br>「京都____行きます。」",
+                options: ["と", "で", "へ", "を"],
+                answer: 2,
+                explanation: "「名詞 + へ」表示移動的方向，在此表示「前往京都」。"
+            },
+            {
+                question: "下列哪一個句子表示「我搭計程車回家」？",
+                options: ["私はタクシーに帰ります。", "私はタクシーを帰ります。", "私はタクシーで帰ります。", "私はタクシーへ帰ります。"],
+                answer: 2,
+                explanation: "「交通工具 + で」表示移動的手段或方式。"
+            },
+            {
+                question: "「來了日本」的日文過去式（已經來了）應該怎麼說？",
+                options: ["来ました (きました)", "来ます (きます)", "来ります (きます)", "行きました (いきました)"],
+                answer: 0,
+                explanation: "「来ます」的過去式是「来ました」；「行きました」是去過了。"
+            },
+            {
+                question: "日文「1日」的特殊讀法是什麼？",
+                options: ["いちにち", "ついたち", "ひとつか", "よっか"],
+                answer: 1,
+                explanation: "每個月的 1 號特殊讀法是「ついたち」。"
+            },
+            {
+                question: "日文「20日」的特殊讀法是什麼？",
+                options: ["にじゅうにち", "はつか", "ふつか", "はたち"],
+                answer: 1,
+                explanation: "每個月的 20 號特殊讀法是「はつか」。"
+            },
+            {
+                question: "如果要回答「哪裡也沒去」，正確的句型是？",
+                options: ["どこも行きました。", "どこへも行きません。", "どこへも行きました。", "だれも行きません。"],
+                answer: 1,
+                explanation: "「疑問詞 + も + 否定」表示全部否定。「どこへも行きません」代表哪裡也不去。"
+            },
+            {
+                question: "「星期五」的日文怎麼說？",
+                options: ["月曜日", "火曜日", "木曜日", "金曜日"],
+                answer: 3,
+                explanation: "星期五是「金曜日（きんようび）」。月(一)、火(二)、木(四)。"
+            },
+            {
+                question: "「お誕生日はいつですか」這句話是在問什麼？",
+                options: ["生日是誰？", "生日在哪裡？", "生日是什麼時候？", "生日是多少錢？"],
+                answer: 2,
+                explanation: "疑問詞「いつ」表示「何時」。"
+            },
+            {
+                question: "當別人對你說「ありがとうございました」時，你應該回答？",
+                options: ["おめでとうございます", "お幸せに", "どういたしまして", "お帰りなさい"],
+                answer: 2,
+                explanation: "「どういたしまして」表示「不客氣」。"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const container = document.getElementById('quiz-container');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsGrid = document.getElementById('options-grid');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentNumDisp = document.getElementById('current-question-num');
+        const finalScoreDisp = document.getElementById('final-score');
+
+        function loadQuestion() {
+            answered = false;
+            nextBtn.classList.add('hidden');
+            feedback.classList.add('hidden');
+            
+            const q = quizData[currentQuestion];
+            questionText.innerHTML = q.question;
+            optionsGrid.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full p-4 text-left border-2 border-slate-100 rounded-2xl font-medium text-slate-700 hover:border-pink-200 hover:bg-pink-50 active:scale-[0.98]';
+                btn.textContent = opt;
+                btn.onclick = () => selectOption(index, btn);
+                optionsGrid.appendChild(btn);
+            });
+
+            // 更新進度
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentNumDisp.textContent = currentQuestion + 1;
+        }
+
+        function selectOption(index, btn) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizData[currentQuestion];
+            const buttons = optionsGrid.querySelectorAll('button');
+
+            if (index === q.answer) {
+                btn.classList.add('correct');
+                score += 10;
+                showFeedback(true, `正確！${q.explanation}`);
+            } else {
+                btn.classList.add('incorrect');
+                buttons[q.answer].classList.add('correct');
+                showFeedback(false, `可惜！${q.explanation}`);
+            }
+
+            buttons.forEach(b => b.disabled = true);
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, text) {
+            feedback.innerHTML = text;
+            feedback.className = `mb-6 p-4 rounded-xl text-sm leading-relaxed block ${isCorrect ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-700 border border-red-100'}`;
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        };
+
+        function showResult() {
+            container.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScoreDisp.textContent = score;
+        }
+
+        // 初始化
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>

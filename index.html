@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>語言學習作品集</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 自訂捲軸樣式 */
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 20px;
+        }
+        /* 避免文字換行 */
+        .nowrap-hidden {
+            white-space: nowrap;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="flex h-screen w-full bg-slate-50 overflow-hidden font-sans text-slate-800">
+
+    <!-- 左側 Sidebar -->
+    <div id="sidebar" class="flex flex-col bg-slate-900 shadow-2xl transition-all duration-300 ease-in-out z-20 w-80">
+        
+        <!-- Sidebar 頂部標題與切換按鈕 -->
+        <div class="flex items-center justify-between h-16 border-b border-slate-800 px-5 shrink-0">
+            <div id="sidebar-title" class="font-bold text-white text-lg tracking-wide nowrap-hidden transition-all duration-300 opacity-100 w-auto">
+                語言學習作品集
+            </div>
+            <button id="toggle-btn" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center" title="縮小側邊欄">
+                <i data-lucide="menu" class="w-6 h-6 shrink-0"></i>
+            </button>
+        </div>
+
+        <!-- Sidebar 專案清單 -->
+        <div id="project-list" class="flex-1 overflow-y-auto py-4 px-3 flex flex-col gap-1 overflow-x-hidden scrollbar-thin">
+            <!-- 專案項目會由 JavaScript 動態生成 -->
+        </div>
+        
+        <!-- 底部個人資訊 -->
+        <div id="sidebar-footer" class="border-t border-slate-800 p-4 transition-all duration-300 flex items-center justify-start">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold shrink-0">
+                Me
+            </div>
+            <div id="footer-text" class="ml-3 flex flex-col nowrap-hidden transition-all duration-300 opacity-100 max-w-full">
+                <span class="text-sm font-bold text-slate-200">Portfolio</span>
+                <span class="text-xs text-slate-500">2026 Collection</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右側主要內容區 -->
+    <div class="flex-1 flex flex-col relative z-10 bg-white">
+        
+        <!-- 尚未選擇專案時的歡迎畫面 -->
+        <div id="welcome-screen" class="flex-1 flex flex-col items-center justify-center bg-slate-50">
+            <div class="w-24 h-24 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 shadow-sm border border-blue-100 text-blue-500">
+                <i data-lucide="presentation" class="w-12 h-12" stroke-width="1.5"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2 tracking-tight">歡迎來到您的作品集</h2>
+            <p class="text-slate-500 max-w-md text-center leading-relaxed">
+                請從左側的選單點選您想瀏覽的課程或測驗，網頁內容將會在此處呈現。
+            </p>
+        </div>
+
+        <!-- 選擇專案後顯示的內容區 (預設隱藏) -->
+        <div id="content-screen" class="hidden w-full h-full flex flex-col">
+            <!-- 內容區頂部導覽列：顯示當前路徑 -->
+            <div class="h-12 bg-white border-b border-slate-200 flex items-center px-6 shadow-sm text-sm text-slate-500 gap-2 shrink-0">
+                <span>作品集</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+                <span id="breadcrumb-title" class="font-semibold text-slate-800">專案名稱</span>
+                <span id="breadcrumb-url" class="ml-auto text-xs bg-slate-100 px-2 py-1 rounded-md font-mono text-slate-500 border border-slate-200">
+                    url.html
+                </span>
+            </div>
+            
+            <!-- 實際呈現網頁的 iframe -->
+            <div class="flex-1 bg-slate-50 overflow-hidden relative">
+                <iframe
+                    id="content-iframe"
+                    src=""
+                    class="w-full h-full border-0 bg-white"
+                    sandbox="allow-scripts allow-same-origin allow-popups"
+                ></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 專案清單資料
+        const projects = [
+            { id: 1, title: 'AI 翻譯 Agent 實驗室', url: 'AI+MTPE.html', icon: 'monitor-play' },
+            { id: 2, title: '日語第四課：測驗大挑戰', url: 'L4.html', icon: 'book-open' },
+            { id: 3, title: '第五課：粉紅色日本輕旅行 測驗', url: 'L5.html', icon: 'file-text' },
+            { id: 4, title: '第 5-8 課文法練習與解說', url: 'L5-L8 Review.html', icon: 'presentation' },
+            { id: 5, title: '日文第六課語法測驗', url: 'L6.html', icon: 'book-open' },
+            { id: 6, title: '第七課：日文語法測驗', url: 'L7.html', icon: 'file-text' },
+            { id: 7, title: '第八課：形容詞活用測驗', url: 'L8.html', icon: 'book-open' },
+            { id: 8, title: '日語第九課：喜惡、能力與原因表達測驗', url: 'L9.html', icon: 'presentation' }
+        ];
+
+        // 狀態變數
+        let isSidebarOpen = true;
+        let activeProjectId = null;
+
+        // DOM 元素取得
+        const sidebar = document.getElementById('sidebar');
+        const sidebarTitle = document.getElementById('sidebar-title');
+        const toggleBtn = document.getElementById('toggle-btn');
+        const projectList = document.getElementById('project-list');
+        const sidebarFooter = document.getElementById('sidebar-footer');
+        const footerText = document.getElementById('footer-text');
+        
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const contentScreen = document.getElementById('content-screen');
+        const breadcrumbTitle = document.getElementById('breadcrumb-title');
+        const breadcrumbUrl = document.getElementById('breadcrumb-url');
+        const contentIframe = document.getElementById('content-iframe');
+
+        // 渲染專案清單
+        function renderProjects() {
+            projectList.innerHTML = '';
+            
+            projects.forEach(project => {
+                const isActive = activeProjectId === project.id;
+                
+                // 設定按鈕的 CSS 類別
+                const btnClasses = isActive 
+                    ? 'flex items-center gap-4 px-3 py-3 rounded-lg transition-all duration-200 group w-full bg-blue-600/10 text-blue-400 border border-blue-500/20 shadow-sm cursor-pointer' 
+                    : 'flex items-center gap-4 px-3 py-3 rounded-lg transition-all duration-200 group w-full text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-transparent cursor-pointer';
+                
+                const iconClasses = isActive 
+                    ? 'shrink-0 flex items-center justify-center transition-colors text-blue-400' 
+                    : 'shrink-0 flex items-center justify-center transition-colors text-slate-500 group-hover:text-slate-300';
+
+                // 根據側邊欄狀態決定文字是否顯示
+                const textOpacityClass = isSidebarOpen ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0';
+                
+                // 建立按鈕元素
+                const btn = document.createElement('div');
+                btn.className = btnClasses;
+                btn.title = !isSidebarOpen ? project.title : ""; // 縮小時顯示提示
+                btn.onclick = () => handleProjectClick(project);
+
+                btn.innerHTML = `
+                    <div class="${iconClasses}">
+                        <i data-lucide="${project.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-left text-sm font-medium nowrap-hidden transition-all duration-300 ${textOpacityClass}">
+                        ${project.title}
+                    </span>
+                    ${(isSidebarOpen && isActive) ? '<i data-lucide="chevron-right" class="w-4 h-4 ml-auto opacity-70 shrink-0"></i>' : ''}
+                `;
+                
+                projectList.appendChild(btn);
+            });
+
+            // 重新初始化 Lucide Icons
+            lucide.createIcons();
+        }
+
+        // 點擊專案處理
+        function handleProjectClick(project) {
+            activeProjectId = project.id;
+            
+            // 更新右側內容
+            welcomeScreen.classList.add('hidden');
+            contentScreen.classList.remove('hidden');
+            breadcrumbTitle.textContent = project.title;
+            breadcrumbUrl.textContent = project.url;
+            contentIframe.src = project.url;
+
+            // 點選後自動縮小 Sidebar
+            if (isSidebarOpen) {
+                toggleSidebar();
+            } else {
+                // 如果已經是縮小的，仍需重新渲染以更新 active 狀態
+                renderProjects();
+            }
+        }
+
+        // 切換側邊欄狀態
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            
+            // 更新按鈕標題
+            toggleBtn.title = isSidebarOpen ? "縮小側邊欄" : "展開側邊欄";
+
+            // 切換 Sidebar 寬度
+            if (isSidebarOpen) {
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-80');
+                
+                sidebarTitle.classList.remove('opacity-0', 'w-0');
+                sidebarTitle.classList.add('opacity-100', 'w-auto');
+                
+                sidebarFooter.classList.remove('justify-center');
+                sidebarFooter.classList.add('justify-start');
+                
+                footerText.classList.remove('hidden');
+            } else {
+                sidebar.classList.remove('w-80');
+                sidebar.classList.add('w-20');
+                
+                sidebarTitle.classList.remove('opacity-100', 'w-auto');
+                sidebarTitle.classList.add('opacity-0', 'w-0');
+                
+                sidebarFooter.classList.remove('justify-start');
+                sidebarFooter.classList.add('justify-center');
+                
+                footerText.classList.add('hidden');
+            }
+
+            // 重新渲染專案清單以更新文字的顯示/隱藏與箭頭
+            renderProjects();
+        }
+
+        // 綁定 Toggle 按鈕事件
+        toggleBtn.addEventListener('click', toggleSidebar);
+
+        // 初始化
+        renderProjects();
+        lucide.createIcons();
+    </script>
+</body>
+</html>

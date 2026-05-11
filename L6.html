@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日文第六課語法測驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+            transition: all 0.2s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4">
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-indigo-600 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold mb-2">日文第六課語法測驗</h1>
+            <p class="text-indigo-100">涵蓋「を、で、ませんか、ましょう、なん/なに」</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 h-2">
+            <div id="progress" class="bg-indigo-400 h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="p-8">
+            <!-- Start Screen -->
+            <div id="start-screen" class="text-center py-10">
+                <div class="mb-6 text-6xl text-indigo-600">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h2 class="text-xl font-bold mb-4">準備好開始測驗了嗎？</h2>
+                <p class="text-gray-600 mb-8">本測驗共有 10 題，包含詳細的文法解說。</p>
+                <button onclick="quiz.start()" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition">
+                    開始測驗
+                </button>
+            </div>
+
+            <!-- Quiz Screen (Hidden initially) -->
+            <div id="quiz-screen" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-number" class="text-sm font-medium text-indigo-600 uppercase tracking-wider">問題 1/10</span>
+                    <span id="score-display" class="text-sm text-gray-500">得分: 0</span>
+                </div>
+                
+                <div id="question-text" class="text-lg font-bold text-gray-800 mb-6 leading-relaxed">
+                    <!-- Question goes here -->
+                </div>
+
+                <div id="options-container" class="space-y-4 mb-8">
+                    <!-- Options go here -->
+                </div>
+
+                <!-- Explanation Area (Hidden until answered) -->
+                <div id="explanation-container" class="hidden fade-in bg-indigo-50 p-5 rounded-xl border border-indigo-100 mb-6">
+                    <h3 id="result-text" class="font-bold mb-2"></h3>
+                    <p id="explanation-text" class="text-gray-700 text-sm leading-relaxed"></p>
+                </div>
+
+                <button id="next-btn" onclick="quiz.nextQuestion()" class="hidden w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-gray-900 transition">
+                    下一題
+                </button>
+            </div>
+
+            <!-- Final Result Screen (Hidden initially) -->
+            <div id="result-screen" class="hidden text-center py-10">
+                <div id="final-icon" class="text-6xl mb-6"></div>
+                <h2 class="text-3xl font-bold mb-2">測驗結束！</h2>
+                <p id="final-score" class="text-xl text-gray-600 mb-8"></p>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="location.reload()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition">
+                        再考一次
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "請選出正確的助詞來完成句子：「ジュース（　）飲みます。」",
+                options: ["を", "に", "へ", "で"],
+                correct: 0,
+                explanation: "在日文中，他動詞（如：喝、吃、買）的賓語通常使用助詞「を」來標示。這句話的意思是「喝果汁」。"
+            },
+            {
+                question: "如果要表達「打網球」，應該如何使用「します」？",
+                options: ["テニスにしました。", "テニスをします。", "テニスがします。", "テニスをしました。"],
+                correct: 1,
+                explanation: "「名詞＋をします」可用於表達進行運動、遊戲或活動。雖然「テニスをしました」語法也正確（過去式），但通常一般狀態會使用現在/未來式。"
+            },
+            {
+                question: "請問「昨天做了什麼？」的日文應該怎麼說？",
+                options: ["昨日何をしますか。", "昨日何をしましたか。", "昨日何がしますか。", "明日何をしましたか。"],
+                correct: 1,
+                explanation: "詢問過去發生的動作時，動詞需要改為過去式「～しましたか」。且「昨日」代表昨天，對應過去式。"
+            },
+            {
+                question: "關於「なん」和「なに」，下列哪一個場合要讀作「なん」？",
+                options: ["何を買いますか。", "何を飲みますか。", "何の本ですか。", "何を食べますか。"],
+                correct: 2,
+                explanation: "當後續單字的詞頭是「た行」、「だ行」或「な行」時，疑問詞「何」要讀作「なん」。在此題中，後方接續「の」（な行），故讀作「なんの本」。"
+            },
+            {
+                question: "「在車站買報紙。」請選出適當的句子：",
+                options: ["駅に新聞を買います。", "駅で新聞を買います。", "駅へ新聞を買います。", "駅を新聞を買います。"],
+                correct: 1,
+                explanation: "助詞「で」接在表示場所的名詞之後時，表示該動作具體發生的地點。"
+            },
+            {
+                question: "想「客氣地邀請」朋友一起去京都，該怎麼說？",
+                options: ["一緒に行きましょう。", "一緒に行きませんか。", "一緒に行きます。", "一緒に行きました。"],
+                correct: 1,
+                explanation: "「動詞ませんか」是用來邀請聽者一起來做某事的用法，語氣比起「～ましょう」更為客氣且尊重對方的意願。"
+            },
+            {
+                question: "積極回應對方的提議「好啊，吃吧！」，應使用哪個結尾？",
+                options: ["ええ、食べましょう。", "いいえ、食べません。", "ええ、食べます。", "ええ、食べませんか。"],
+                correct: 0,
+                explanation: "「～ましょう」除了是積極提議外，也常用於積極回應對方的邀請（表示同意並一起行動）。"
+            },
+            {
+                question: "當後續帶有「量詞」（如：歳、時、枚）時，「何」通常讀作：",
+                options: ["なに", "なん", "なぬ", "なな"],
+                correct: 1,
+                explanation: "當「何」後方接量詞時，習慣上讀作「なん」。例如：何歳（なんさい）、何時（なんじ）。"
+            },
+            {
+                question: "當聽到新訊息感到認可、理解（類似：原來如此）時，該如何使用「か」？",
+                options: ["そうですか。（語調上升）", "そうですか。（語調下降）", "そうですね。（語調上升）", "何ですか。（語調下降）"],
+                correct: 1,
+                explanation: "「か」可以用於得到不知道的新訊息後表示認可或理解。此時語調要下降，用法與「そうですか」相同。"
+            },
+            {
+                question: "「稍微休息一下吧！」（主動提出建議）的日文是：",
+                options: ["ちょっと休みました。", "ちょっと休みましょう。", "ちょっと休みませんか。", "ちょっと休みます。"],
+                correct: 1,
+                explanation: "「～ましょう」用於說話者積極地提出建議，語氣帶有「讓我們一起...吧」。"
+            }
+        ];
+
+        class Quiz {
+            constructor() {
+                this.currentIndex = 0;
+                this.score = 0;
+                this.answered = false;
+            }
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.showQuestion();
+            }
+
+            showQuestion() {
+                this.answered = false;
+                const q = quizData[this.currentIndex];
+                document.getElementById('question-number').innerText = `問題 ${this.currentIndex + 1}/${quizData.length}`;
+                document.getElementById('question-text').innerText = q.question;
+                document.getElementById('progress').style.width = `${((this.currentIndex) / quizData.length) * 100}%`;
+                
+                const container = document.getElementById('options-container');
+                container.innerHTML = '';
+                
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "option-card w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-indigo-300 transition-all duration-200 flex items-center justify-between group";
+                    btn.innerHTML = `
+                        <span class="font-medium text-gray-700">${opt}</span>
+                        <div class="w-6 h-6 rounded-full border-2 border-gray-200 group-hover:border-indigo-300 flex items-center justify-center"></div>
+                    `;
+                    btn.onclick = () => this.checkAnswer(idx, btn);
+                    container.appendChild(btn);
+                });
+
+                document.getElementById('explanation-container').classList.add('hidden');
+                document.getElementById('next-btn').classList.add('hidden');
+            }
+
+            checkAnswer(idx, btn) {
+                if (this.answered) return;
+                this.answered = true;
+                
+                const q = quizData[this.currentIndex];
+                const options = document.getElementById('options-container').children;
+                const resultText = document.getElementById('result-text');
+                const explanationText = document.getElementById('explanation-text');
+                
+                if (idx === q.correct) {
+                    this.score += 10;
+                    btn.classList.add('bg-green-50', 'border-green-500');
+                    btn.querySelector('div').innerHTML = '<i class="fas fa-check text-green-500 text-sm"></i>';
+                    btn.querySelector('div').classList.add('border-green-500');
+                    resultText.innerText = "答對了！ ✨";
+                    resultText.className = "font-bold mb-2 text-green-600";
+                } else {
+                    btn.classList.add('bg-red-50', 'border-red-500');
+                    btn.querySelector('div').innerHTML = '<i class="fas fa-times text-red-500 text-sm"></i>';
+                    btn.querySelector('div').classList.add('border-red-500');
+                    
+                    // Show correct answer
+                    options[q.correct].classList.add('bg-green-50', 'border-green-500');
+                    resultText.innerText = "答錯了 😢";
+                    resultText.className = "font-bold mb-2 text-red-600";
+                }
+
+                explanationText.innerText = q.explanation;
+                document.getElementById('explanation-container').classList.remove('hidden');
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('score-display').innerText = `得分: ${this.score}`;
+            }
+
+            nextQuestion() {
+                this.currentIndex++;
+                if (this.currentIndex < quizData.length) {
+                    this.showQuestion();
+                } else {
+                    this.showResult();
+                }
+            }
+
+            showResult() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('progress').style.width = '100%';
+                
+                const icon = document.getElementById('final-icon');
+                const scoreText = document.getElementById('final-score');
+                
+                if (this.score >= 80) {
+                    icon.innerHTML = '🏆';
+                    scoreText.innerText = `太棒了！你的得分是 ${this.score} 分！\n你已經完全掌握第六課的精髓了！`;
+                } else if (this.score >= 60) {
+                    icon.innerHTML = '✨';
+                    scoreText.innerText = `做得好！你的得分是 ${this.score} 分。\n再複習一下錯題，下次一定會更好。`;
+                } else {
+                    icon.innerHTML = '📚';
+                    scoreText.innerText = `得分是 ${this.score} 分。\n別灰心，多看幾次解說，再試一次吧！`;
+                }
+            }
+        }
+
+        const quiz = new Quiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日語第八課：形容詞活用專精測驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .quiz-card {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(.selected) {
+            transform: translateY(-2px);
+            border-color: #4f46e5;
+            background-color: #f5f3ff;
+        }
+        .selected {
+            background-color: #4f46e5 !important;
+            border-color: #4f46e5 !important;
+            color: white !important;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="p-4 min-h-screen flex items-center justify-center">
+    <div class="max-w-2xl w-full bg-white rounded-3xl quiz-card overflow-hidden">
+        <!-- Progress Header -->
+        <div class="bg-indigo-600 px-6 py-8 text-white relative">
+            <h1 class="text-2xl font-bold text-center">第八課：形容詞活用測驗</h1>
+            <p class="text-center text-indigo-100 text-sm mt-1">い形容詞・な形容詞・修飾・否定式</p>
+            
+            <div class="absolute bottom-0 left-0 w-full h-1.5 bg-indigo-900/30">
+                <div id="progress-bar" class="h-full bg-yellow-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Section -->
+        <div id="quiz-box" class="p-6 md:p-10">
+            <div id="intro-view" class="text-center py-6">
+                <div class="text-5xl mb-4 text-indigo-600">📝</div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4">準備好測試你的形容詞變化了嗎？</h2>
+                <p class="text-gray-500 mb-8 leading-relaxed">本測驗共 15 題，專門針對第八課講義中的變化規則設計。包含肯定、否定、名詞修飾與副詞運用。</p>
+                <button id="start-btn" class="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">開始測驗</button>
+            </div>
+
+            <div id="question-view" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="q-idx" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold uppercase tracking-wider">QUESTION 1</span>
+                    <span id="q-timer" class="text-gray-400 text-xs font-mono"></span>
+                </div>
+                <h3 id="q-text" class="text-xl font-bold text-gray-800 mb-8 leading-relaxed min-h-[3rem]"></h3>
+                <div id="options" class="grid grid-cols-1 gap-3">
+                    <!-- Options -->
+                </div>
+                <button id="next-btn" class="mt-8 w-full py-4 bg-gray-200 text-gray-500 rounded-2xl font-bold cursor-not-allowed transition" disabled>請選擇答案</button>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-view" class="hidden p-6 md:p-10">
+            <div class="text-center mb-10">
+                <p class="text-gray-500 font-bold uppercase tracking-widest text-sm mb-2">測驗得分</p>
+                <div class="flex justify-center items-baseline gap-1">
+                    <span id="score" class="text-7xl font-black text-indigo-600">0</span>
+                    <span class="text-2xl text-gray-400">/ 100</span>
+                </div>
+            </div>
+
+            <div id="review-list" class="space-y-4 max-h-80 overflow-y-auto pr-2 custom-scrollbar mb-8">
+                <!-- Review Items -->
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="location.reload()" class="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">重新挑戰</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "ワット先生は （　　） です。",
+                a: ["親切", "親切な", "親切い", "親切の"],
+                correct: 0,
+                note: "「な形容詞」用於句尾接「です」時，不需加「な」。"
+            },
+            {
+                q: "ワット先生は （　　） 先生です。",
+                a: ["親切な", "親切", "親切い", "親切の"],
+                correct: 0,
+                note: "「な形容詞」修飾名詞時，必須加「な」。"
+            },
+            {
+                q: "この 本は （　　） です。",
+                a: ["面白くない", "面白いではない", "面白くな", "面白くないな"],
+                correct: 0,
+                note: "「い形容詞」的現在否定式為：去「い」加「くない」。"
+            },
+            {
+                q: "あそこは 静か （　　）。",
+                a: ["じゃありません", "くないです", "じゃない", "くない"],
+                correct: 0,
+                note: "「な形容詞」的否定式與名詞相同，使用「じゃありません」。"
+            },
+            {
+                q: "富士山は （　　） です。",
+                a: ["高い", "高な", "高", "高いな"],
+                correct: 0,
+                note: "「い形容詞」直接加「です」即可。"
+            },
+            {
+                q: "富士山は （　　） 山です。",
+                a: ["高い", "高な", "高いの", "高"],
+                correct: 0,
+                note: "「い形容詞」直接修飾名詞，不需加任何字。"
+            },
+            {
+                q: "日本の 食べ物は おいしいですが、（　　） です。",
+                a: ["高い", "高いな", "高", "高くない"],
+                correct: 0,
+                note: "助詞「が」表示轉折。好吃「但是」很貴。"
+            },
+            {
+                q: "北京は （　　） 寒いです。",
+                a: ["とても", "あまり", "全然", "ちょうど"],
+                correct: 0,
+                note: "「とても（很）」用於肯定句。"
+            },
+            {
+                q: "上海は あまり （　　）。",
+                a: ["寒くないです", "寒いです", "寒くない", "寒いですではありません"],
+                correct: 0,
+                note: "「あまり」後方必須接「否定式」，意為「不太...」。"
+            },
+            {
+                q: "奈良は （　　） 町ですか。…古い町です。",
+                a: ["どんな", "どう", "どこ", "なん"],
+                correct: 0,
+                note: "詢問事物性質/狀態的疑問詞為「どんな（什麼樣的）」。"
+            },
+            {
+                q: "あの 人は （　　） です。",
+                a: ["きれい", "きれいない", "きれくない", "きれいな"],
+                correct: 0,
+                note: "「きれい」雖然結尾是「い」，但它是「な形容詞」。句尾直接加です。"
+            },
+            {
+                q: "桜大学は （　　） 有名な 大學じゃありません。",
+                a: ["あまり", "とても", "かなり", "全然"],
+                correct: 0,
+                note: "後面是「じゃありません（否定）」，應搭配程度副詞「あまり」。"
+            },
+            {
+                q: "仕事は どうですか。…（　　）、忙しいですが面白いです。",
+                a: ["そうですね", "そうですか", "そうです", "わかりました"],
+                correct: 0,
+                note: "回應對方詢問或思考回答時，常用「そうですね」。"
+            },
+            {
+                q: "きょうは 暇（　　）。",
+                a: ["じゃありません", "くないです", "ないです", "じゃない"],
+                correct: 0,
+                note: "「暇（ひま）」是「な形容詞」，否定式為「じゃありません」。"
+            },
+            {
+                q: "（　　） 傘ですね。…ええ、新しいです。",
+                a: ["赤い", "赤な", "赤の", "赤"],
+                correct: 0,
+                note: "顏色「赤」作為形容詞用法是「赤い」，直接修飾名詞。"
+            }
+        ];
+
+        let currentQ = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        const startBtn = document.getElementById('start-btn');
+        const introView = document.getElementById('intro-view');
+        const questionView = document.getElementById('question-view');
+        const nextBtn = document.getElementById('next-btn');
+        const optionsDiv = document.getElementById('options');
+        const qText = document.getElementById('q-text');
+        const qIdx = document.getElementById('q-idx');
+        const progressBar = document.getElementById('progress-bar');
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        startBtn.onclick = () => {
+            introView.classList.add('hidden');
+            questionView.classList.remove('hidden');
+            loadQuestion();
+        };
+
+        function loadQuestion() {
+            const data = questions[currentQ];
+            qText.innerText = data.q;
+            qIdx.innerText = `QUESTION ${currentQ + 1} / ${questions.length}`;
+            optionsDiv.innerHTML = '';
+            nextBtn.disabled = true;
+            nextBtn.innerText = '請選擇答案';
+            nextBtn.className = "mt-8 w-full py-4 bg-gray-200 text-gray-400 rounded-2xl font-bold cursor-not-allowed";
+
+            // Create options with original index
+            const opts = data.a.map((text, i) => ({ text, id: i }));
+            shuffle(opts).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-4 text-left border-2 border-gray-100 rounded-2xl font-medium text-gray-700 bg-white";
+                btn.innerText = opt.text;
+                btn.onclick = () => {
+                    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    userAnswers[currentQ] = opt.id;
+                    nextBtn.disabled = false;
+                    nextBtn.innerText = currentQ === questions.length - 1 ? '查看結果' : '下一題';
+                    nextBtn.className = "mt-8 w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-100 cursor-pointer";
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            progressBar.style.width = `${(currentQ / questions.length) * 100}%`;
+        }
+
+        nextBtn.onclick = () => {
+            if (currentQ < questions.length - 1) {
+                currentQ++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            questionView.classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            progressBar.style.width = '100%';
+
+            score = 0;
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            questions.forEach((q, i) => {
+                const correct = userAnswers[i] === q.correct;
+                if (correct) score += Math.round(100 / questions.length);
+
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-2xl border-2 ${correct ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="w-6 h-6 flex items-center justify-center rounded-full ${correct ? 'bg-green-500 text-white' : 'bg-red-500 text-white'} text-[10px]">
+                            ${correct ? '✓' : '✕'}
+                        </span>
+                        <p class="font-bold text-gray-800 text-sm">${q.q}</p>
+                    </div>
+                    <div class="pl-9 space-y-1">
+                        <p class="text-xs text-gray-500">正確答案：<span class="text-green-600 font-bold">${q.a[q.correct]}</span></p>
+                        <p class="text-xs text-gray-400 italic">解說：${q.note}</p>
+                    </div>
+                `;
+                reviewList.appendChild(item);
+            });
+
+            // Adjust final score to max 100
+            if (score > 100 || (currentQ === questions.length - 1 && userAnswers.length === questions.length && userAnswers.every((val, idx) => val === questions[idx].correct))) {
+                score = 100;
+            }
+            document.getElementById('score').innerText = score;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日語第四課：時間與日程測驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: #fdf2f8;
+        }
+        .quiz-container {
+            max-width: 700px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 2px solid #f3f4f6;
+        }
+        .option-btn:hover {
+            border-color: #f472b6;
+            background-color: #fdf2f8;
+        }
+        .option-btn.correct {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .option-btn.wrong {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="quiz-container">
+        <!-- Header -->
+        <div class="bg-pink-500 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">🌸 日語第四課：測驗大挑戰</h1>
+            <p class="text-pink-100 mt-2">時間、日程與動詞活用</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-pink-100 h-2">
+            <div id="progress" class="bg-pink-400 h-2 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="p-10 text-center">
+            <div class="text-64px mb-6">⏰</div>
+            <h2 class="text-xl font-bold mb-4">準備好開始複習了嗎？</h2>
+            <p class="text-gray-600 mb-8">本測驗包含 10 題隨機題目，涵蓋本課核心重點。</p>
+            <button onclick="startQuiz()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105">
+                開始測驗
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="p-8 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <span id="question-number" class="text-pink-600 font-bold">第 1 題</span>
+                <span id="score-display" class="text-gray-500 text-sm">分數: 0</span>
+            </div>
+            
+            <h2 id="question-text" class="text-xl font-semibold mb-8 text-gray-800">問題載入中...</h2>
+            
+            <div id="options" class="space-y-4">
+                <!-- Options will be injected here -->
+            </div>
+
+            <div id="feedback" class="mt-8 p-4 rounded-xl hidden">
+                <p id="feedback-text" class="font-bold text-center"></p>
+                <button onclick="nextQuestion()" class="mt-4 w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-black">
+                    下一題
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="p-10 text-center hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">測驗結束！</h2>
+            <div id="final-score" class="text-6xl font-black text-pink-500 my-8">0 / 10</div>
+            <p id="result-message" class="text-gray-600 mb-8 font-medium"></p>
+            <button onclick="location.reload()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg">
+                再試一次
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // 時間
+            { q: "「4 點」的正確日語讀音是？", a: ["しじ", "よじ", "よんじ", "よんじかん"], c: 1 },
+            { q: "「9 點」的正確日語讀音是？", a: ["きゅうじ", "くじ", "こじ", "きゅうじかん"], c: 1 },
+            { q: "「10 分鐘」的正確讀音（包含變化音）？", a: ["じゅんぷん", "じゅうぶん", "じゅっぷん/じっぷん", "じゅぶん"], c: 2 },
+            { q: "「1 點半」的日文說法是？", a: ["いちじはん", "いちじさんじゅっぷん", "兩者皆可", "いちじなか"], c: 2 },
+            
+            // 星期
+            { q: "「星期二」的日文是？", a: ["月曜日", "水曜日", "火曜日", "木曜日"], c: 2 },
+            { q: "「金曜日」是指星期幾？", a: ["星期四", "星期五", "星期六", "星期日"], c: 1 },
+            { q: "「銀行」的休息日通常是？", a: ["火曜日", "水曜日", "土曜日と日曜日", "月曜日"], c: 2 },
+
+            // 時長與問句
+            { q: "「要花多久時間？」的日文問句是？", a: ["なんじですか", "いつですか", "どのくらいかかりますか", "なんようびですか"], c: 2 },
+            { q: "「3 小時」的日文讀音是？", a: ["さんじ", "さんじかん", "みっじかん", "さんじゅっぷん"], c: 1 },
+
+            // 星座
+            { q: "「雙子座」的日文讀音是？", a: ["ふたござ", "おとめざ", "かにざ", "てんびんざ"], c: 0 },
+            { q: "「さそりざ」是指哪個星座？", a: ["射手座", "天蠍座", "處女座", "獅子座"], c: 1 },
+
+            // 動詞變化
+            { q: "「行きます」的過去否定形（以前沒去）是？", a: ["行きません", "行きました", "行きませんでした", "行きますでした"], c: 2 },
+            { q: "田中小姐 08:00 「勉強しました」，這代表？", a: ["正在學習", "現在不學習", "以前學習了", "以前沒學習"], c: 2 },
+            { q: "「來我家」的日文「来ます」讀音是？", a: ["らきます", "きます", "いきます", "かえります"], c: 1 },
+            { q: "「12:30 吃拉麵」的動詞過去式是？", a: ["食べます", "食べません", "食べました", "食べませんでした"], c: 2 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let quizQuestions = [];
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            quizQuestions = shuffle([...questions]).slice(0, 10); // 隨機抽10題
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = quizQuestions[currentQuestionIndex];
+            document.getElementById('question-number').innerText = `第 ${currentQuestionIndex + 1} / 10 題`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('score-display').innerText = `分數: ${score}`;
+            document.getElementById('progress').style.width = `${(currentQuestionIndex / 10) * 100}%`;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            q.a.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl font-medium text-gray-700';
+                btn.innerText = option;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('feedback').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIndex, btn) {
+            const q = quizQuestions[currentQuestionIndex];
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            // 禁用所有按鈕防止重複點擊
+            allBtns.forEach(b => b.disabled = true);
+
+            if (selectedIndex === q.c) {
+                btn.classList.add('correct');
+                score += 10;
+                document.getElementById('feedback-text').innerText = "✨ 正確！太棒了！";
+                document.getElementById('feedback-text').className = "font-bold text-center text-green-600";
+            } else {
+                btn.classList.add('wrong');
+                allBtns[q.c].classList.add('correct');
+                document.getElementById('feedback-text').innerText = `❌ 答錯了，正確答案是：${q.a[q.c]}`;
+                document.getElementById('feedback-text').className = "font-bold text-center text-red-600";
+            }
+
+            document.getElementById('feedback').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('progress').style.width = `100%`;
+            document.getElementById('final-score').innerText = `${score} / 100`;
+            
+            let msg = "";
+            if (score === 100) msg = "完璧！你是日語大師！🌸";
+            else if (score >= 80) msg = "很出色！對第四課掌握得非常好！✨";
+            else if (score >= 60) msg = "及格了！再複習一下不熟悉的單字吧。📚";
+            else msg = "別氣餒！多看幾次講義，下次一定更好！💪";
+            
+            document.getElementById('result-message').innerText = msg;
+        }
+    </script>
+</body>
+</html>
